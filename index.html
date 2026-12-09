@@ -510,6 +510,10 @@
   <script>
     const STORAGE_KEY = 'fjlog_calm_v3';
     const SB_CFG_KEY = 'fjlog_supabase_cfg';
+    const DEFAULT_SUPABASE_CFG = {
+      url: 'https://dclcrylupzlkbvpzdxit.supabase.co',
+      key: 'sb_publishable_mafIP_IRTs1r9jAljoZP_g_9MQmr9um'
+    };
 
     const SUPABASE_SQL_SETUP = `-- Run this once in your Supabase SQL Editor
 create table if not exists public.fjlog_entries (
@@ -978,7 +982,7 @@ create policy "fjlog_media_public_insert" on storage.objects for insert with che
       document.getElementById('phone-upload-view').classList.remove('hidden');
       lucide.createIcons();
 
-      const cfg = (urlParam && keyParam) ? { url: urlParam, key: keyParam } : loadSbConfig();
+      const cfg = (urlParam && keyParam) ? { url: urlParam, key: keyParam } : (loadSbConfig() || DEFAULT_SUPABASE_CFG);
       const statusEl = document.getElementById('phone-upload-status');
       const previewsEl = document.getElementById('phone-upload-previews');
 
@@ -1384,11 +1388,11 @@ create policy "fjlog_media_public_insert" on storage.objects for insert with che
       loadState();
       populateSectionSelects();
       render();
-      const savedSb = loadSbConfig();
-      if (savedSb) {
-        document.getElementById('sb-url-input').value = savedSb.url || '';
-        document.getElementById('sb-key-input').value = savedSb.key || '';
-        initSupabase(savedSb, false);
+      const savedSb = loadSbConfig() || DEFAULT_SUPABASE_CFG;
+      if (savedSb && savedSb.url && savedSb.key) {
+        document.getElementById('sb-url-input').value = savedSb.url;
+        document.getElementById('sb-key-input').value = savedSb.key;
+        initSupabase(savedSb, true);
       }
 
       const mq = () => {
