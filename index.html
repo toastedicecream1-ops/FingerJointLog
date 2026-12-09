@@ -770,7 +770,8 @@ create policy "fjlog_media_public_insert" on storage.objects for insert with che
         return false;
       }
       try {
-        sbCfg = { url: cfg.url.trim().replace(/\/$/, ''), key: cfg.key.trim() };
+        let cleanUrl = cfg.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+        sbCfg = { url: cleanUrl, key: cfg.key.trim() };
         sbClient = window.supabase.createClient(sbCfg.url, sbCfg.key);
         setSyncUI('syncing', 'Syncing...');
 
@@ -832,7 +833,9 @@ create policy "fjlog_media_public_insert" on storage.objects for insert with che
         return true;
       } catch (err) {
         console.error('Supabase sync error:', err);
+        const msg = (err && err.message) ? err.message : 'Connection error';
         setSyncUI('error', 'Sync error (local saved)');
+        showToast(msg);
         return false;
       }
     }
